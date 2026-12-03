@@ -950,8 +950,84 @@ namespace UIOperateInterleaver
                         RealtimeMsg(ackMsg);
                         cltSocket.SendData(ackMsg, ref errMsg);
                     }
-                }                
+                }
+                else if (splits[0] == "PM")
+                {
+                    string[] cmdSplits = splits[1].Split('\r');
+                    if (cmdSplits[0] == "GET")
+                    {
+                        string errMsg = "";
+                        string ackMsg;
+                        double pm1;
+                        double pm2;
+                        if (TryReadDualPowermeterRaw(out pm1, out pm2, ref errMsg))
+                        {
+                            ackMsg = string.Format("PM;PASS;{0:#0.000};{1:#0.000}\r\n", pm1, pm2);
+                        }
+                        else
+                        {
+                            ackMsg = "PM;FAIL\r\n";
+                            if (!string.IsNullOrEmpty(errMsg))
+                            {
+                                CommonFunction.WriteLog("PM;GET fail: " + errMsg);
+                            }
+                        }
+                        RealtimeMsg(ackMsg);
+                        if (cltSocket != null)
+                        {
+                            string sockErr = "";
+                            if (!cltSocket.SendData(ackMsg, ref sockErr))
+                            {
+                                CommonFunction.WriteLog("PM;GET send fail: " + sockErr);
+                            }
+                        }
+                        else
+                        {
+                            CommonFunction.WriteLog("PM;GET: cltSocket is null, skip send");
+                        }
+                    }
+                }
             }
+        }
+
+        /// <summary>
+        /// 读取 PM1/PM2 原始瞬时功率（不扣归零），供自动化 PM;GET 使用。
+        /// </summary>
+        private bool TryReadDualPowermeterRaw(out double pm1Power, out double pm2Power, ref string errMsg)
+        {
+            pm1Power = 0;
+            pm2Power = 0;
+            IPowermeter pm1 = null;
+            IPowermeter pm2 = null;
+            int channel1 = 0;
+            int channel2 = 0;
+            DeviceControl.GetPowermeterByIndex(1, ref channel1, ref pm1, ref errMsg);
+            DeviceControl.GetPowermeterByIndex(2, ref channel2, ref pm2, ref errMsg);
+            if (pm1 == null || pm2 == null)
+            {
+                if (string.IsNullOrEmpty(errMsg))
+                {
+                    errMsg = "powermeter not ready";
+                }
+                return false;
+            }
+
+            List<double> powerAvgs1 = null;
+            List<double> powerAvgs2 = null;
+            pm1.ReadPowerAvg(ref errMsg, out powerAvgs1, 1, false, channel1.ToString());
+            pm2.ReadPowerAvg(ref errMsg, out powerAvgs2, 1, false, channel2.ToString());
+            if (powerAvgs1 == null || powerAvgs1.Count == 0 || powerAvgs2 == null || powerAvgs2.Count == 0)
+            {
+                if (string.IsNullOrEmpty(errMsg))
+                {
+                    errMsg = "ReadPowerAvg empty";
+                }
+                return false;
+            }
+
+            pm1Power = powerAvgs1[0];
+            pm2Power = powerAvgs2[0];
+            return true;
         }
 
         private ClientSocket cltSocket;
