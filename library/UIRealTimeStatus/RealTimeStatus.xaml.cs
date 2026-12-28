@@ -15,6 +15,8 @@ using System.ComponentModel.Composition;
 using System.ComponentModel.Composition.Hosting;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using Path = System.IO.Path;
 using ProtocolAggregator;
 using MolexUtility;
 
@@ -35,13 +37,15 @@ namespace UIRealTimeStatus
 
         public ObservableCollection<RealtimeStatusInfo> AllStatus { get; set; }
 
+        private bool statusUpdateRegistered;
+
         public RealTimeStatus()
         {
             InitializeComponent();
             AllStatus = new ObservableCollection<RealtimeStatusInfo>();
            
             listStatus.ItemsSource = AllStatus;
-
+            popupListStatus.ItemsSource = AllStatus;
         }
 
         private void Compose()
@@ -56,6 +60,9 @@ namespace UIRealTimeStatus
         /// </summary>
         private void StatusUpdateRegister()
         {
+            if (statusUpdateRegistered)
+                return;
+
             EventAggregator.GetEvent<EventRealTimeStatus>().Subscribe
                 (
                     info =>
@@ -63,6 +70,7 @@ namespace UIRealTimeStatus
                         UpdateStatus(info);
                     }
                 );
+            statusUpdateRegistered = true;
         }
 
         public void UpdateStatus(RealtimeStatusInfo status)
@@ -70,12 +78,76 @@ namespace UIRealTimeStatus
             status.Index = AllStatus.Count;
             AllStatus.Insert(0, status);
             listStatus.SelectedIndex = 0;
+            popupListStatus.SelectedIndex = 0;
+            WritePanelLog(status);
+        }
+
+        private static IEnumerable<string> GetPanelLogDirectoryCandidates()
+        {
+            yield return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Log");
+            yield return Path.Combine(Environment.CurrentDirectory, "Log");
+            yield return Path.Combine(Path.GetTempPath(), "OCITestSystem", "Log");
+        }
+
+        private static void WritePanelLog(RealtimeStatusInfo status)
+        {
+            string fileName = "logpanel-" + DateTime.Now.ToString("yyyy-MM-dd") + ".log";
+            string content = string.Format("[Index={0}] [Type={1}] {2}", status.Index, status.Type, status.Status ?? "");
+            foreach (string logDir in GetPanelLogDirectoryCandidates())
+            {
+                try
+                {
+                    Directory.CreateDirectory(logDir);
+                    if (CommonFunction.WriteLog(content, Path.Combine(logDir, fileName)) == 0)
+                        return;
+                }
+                catch
+                {
+                }
+            }
         }
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
+            bool popupMode = string.Equals(Tag as string, "PopupExpander", StringComparison.OrdinalIgnoreCase);
+            legacyStatusView.Visibility = popupMode ? Visibility.Collapsed : Visibility.Visible;
+            diagnosticStatusExpander.Visibility = popupMode ? Visibility.Visible : Visibility.Collapsed;
+
             Compose();
             StatusUpdateRegister();
+        }
+
+        private void DiagnosticStatusExpander_Expanded(object sender, RoutedEventArgs e)
+        {
+            statusPopup.PlacementTarget = diagnosticStatusExpander;
+            statusPopupBorder.Width = diagnosticStatusExpander.ActualWidth;
+            statusPopup.IsOpen = true;
+        }
+
+        private void DiagnosticStatusExpander_Collapsed(object sender, RoutedEventArgs e)
+        {
+            statusPopup.IsOpen = false;
+        }
+
+        private void DiagnosticStatusExpander_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!statusPopup.IsOpen)
+                return;
+
+            statusPopup.IsOpen = false;
+            diagnosticStatusExpander.IsExpanded = false;
+            e.Handled = true;
+        }
+
+        private void DiagnosticStatusExpander_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (statusPopupBorder != null && e.NewSize.Width > 0)
+                statusPopupBorder.Width = e.NewSize.Width;
+        }
+
+        private void StatusPopup_Closed(object sender, EventArgs e)
+        {
+            diagnosticStatusExpander.IsExpanded = false;
         }
     }
 

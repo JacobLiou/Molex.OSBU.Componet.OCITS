@@ -44,6 +44,8 @@ namespace OCITestSystem
         /// </summary>
         public string Name { get; set; }
 
+        public string Tag { get; set; }
+
         /// <summary>
         /// 同一模块index必须不一样
         /// </summary>
@@ -56,6 +58,7 @@ namespace OCITestSystem
             ColumnSpan = -1;
             ModuleName = "";
             Name = "";
+            Tag = "";
             ModuleIndex = 0;
         }
     }

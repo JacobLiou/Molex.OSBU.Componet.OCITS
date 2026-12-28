@@ -99,6 +99,10 @@ namespace OCITestSystem
                 if (subNode != null)
                     panel.Name = subNode.InnerText;
 
+                subNode = node.Attributes["Tag"];
+                if (subNode != null)
+                    panel.Tag = subNode.InnerText;
+
                 subNode = node.Attributes["Index"];
                 if (subNode != null)
                     panel.ModuleIndex = Convert.ToInt32(subNode.InnerText);
@@ -113,6 +117,11 @@ namespace OCITestSystem
         /// <param name="length">转换的GridUnitType结果</param>
         public static void ParseToGridUnitType(string source, out GridLength length)
         {
+            if (string.Equals(source, "Auto", StringComparison.OrdinalIgnoreCase))
+            {
+                length = new GridLength(1, GridUnitType.Auto);
+                return;
+            }
 
             bool isStar = false;
             foreach (char ch in source)

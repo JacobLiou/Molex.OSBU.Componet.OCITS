@@ -17,7 +17,7 @@
         </Style>
     </-->
     <Grid>
-        <GroupBox >
+        <GroupBox Name="legacyStatusView">
             <ListView Name="listStatus" ItemsSource="{Binding}">
                 <ListView.View>
                     <GridView>
@@ -27,6 +27,42 @@
                     </GridView>
                 </ListView.View>
             </ListView>
-        </GroupBox>  
+        </GroupBox>
+        <Expander Name="diagnosticStatusExpander"
+                  Header="诊断日志"
+                  ExpandDirection="Up"
+                  IsExpanded="False"
+                  Visibility="Collapsed"
+                  Background="AliceBlue"
+                  BorderBrush="LightBlue"
+                  BorderThickness="1"
+                  Expanded="DiagnosticStatusExpander_Expanded"
+                  Collapsed="DiagnosticStatusExpander_Collapsed"
+                  PreviewMouseLeftButtonDown="DiagnosticStatusExpander_PreviewMouseLeftButtonDown"
+                  SizeChanged="DiagnosticStatusExpander_SizeChanged"/>
+        <Popup Name="statusPopup"
+               Placement="Top"
+               StaysOpen="False"
+               Closed="StatusPopup_Closed">
+            <Border Name="statusPopupBorder"
+                    Height="260"
+                    Padding="2"
+                    Background="AliceBlue"
+                    BorderBrush="LightBlue"
+                    BorderThickness="2">
+                <ListView Name="popupListStatus"
+                          ItemsSource="{Binding}"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="序列号" Width="60" DisplayMemberBinding="{Binding Index}"/>
+                            <GridViewColumn Header="提示信息" Width="600" DisplayMemberBinding="{Binding Status}"/>
+                            <GridViewColumn Header="时间" Width="180" DisplayMemberBinding="{Binding StatusTime}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

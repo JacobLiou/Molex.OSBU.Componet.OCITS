@@ -1,0 +1,30 @@
+<Grid>
+  <Grid.RowDefinitions>
+    <RowDefinition Height="250"/>
+    <RowDefinition Height="1*"/>
+    <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+    <ColumnDefinition Width="10*"/>
+  </Grid.ColumnDefinitions>
+  <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4" Module="UIOperateInterleaverFinalTest" Margin="0"/>
+  <DockPanel Grid.Row="0" Grid.Column="4" Grid.ColumnSpan="8" Module="UICurve" Index="0" Name="EntireArea" Margin="0"/>
+  <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="12" Module="UIListInterleaver" Margin="0"/>
+  <DockPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="12" Module="UIRealTimeStatus" Tag="PopupExpander" Margin="0"/>
+  <Function Module="ConfigModel"/>
+  <Function Module="DeviceControl"/>
+  <Function Module="FastScanClentDLL"/>
+  <Function Module="InterleaverAlgorithm"/>
+  <Software ID="SW2219" Version="V1.0.7.0 2026/05/22" Name="SW2219_ITL_FTS"/>
+</Grid>

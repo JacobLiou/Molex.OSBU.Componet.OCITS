@@ -852,6 +852,7 @@ namespace OCITestSystem
                             var typeName = tmp.Value.GetType();
                             UserControl control = (UserControl)Activator.CreateInstance(typeName);
                             control.Name = child.Name;
+                            control.Tag = child.Tag;
                             dynamicCards.Add(control);
                             panel.Children.Add(control);
 
@@ -860,6 +861,7 @@ namespace OCITestSystem
                         {
                             panel.Children.Add(tmp.Value);
                             tmp.Value.Name= child.Name;
+                            tmp.Value.Tag = child.Tag;
                         }
                     }
                     //panel根据module，增加自己显示内容
