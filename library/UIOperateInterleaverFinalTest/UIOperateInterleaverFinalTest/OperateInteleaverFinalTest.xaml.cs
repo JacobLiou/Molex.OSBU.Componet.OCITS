@@ -4333,7 +4333,10 @@ namespace UIOperateInterleaverFinalTest
                                 && (scanInfo.ScanType == SCANTYPE.TestWithPDL || scanInfo.ScanType == SCANTYPE.TestWithPDLOnekey))
                             {
                                 string errMsg = "";
-                                string snPath = allProductControl[CurProductIndex].GetSNDir(savePathBase, ref scanErrorMsg);
+                                string snDirErrMsg = "";
+                                string snPath = allProductControl[CurProductIndex].GetSNDir(savePathBase, ref snDirErrMsg);
+                                if (scanErrorMsg.Length == 0 && snDirErrMsg.Length > 0)
+                                    scanErrorMsg = snDirErrMsg;
 
                                 string fileName = allProductControl[CurProductIndex].ProductSN + "_IL_SCAN_" + assist.Name + "_" + mainInfo.TestProcess + "_" + assist.TmptID + ".csv";
                                 string strLocalPath = Environment.CurrentDirectory + "\\rawdata\\" + fileName;
